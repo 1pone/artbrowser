@@ -13,7 +13,7 @@ ArtBrowser makes a private copy of the Arc app on your Mac, with your own Spaces
 
 ## Install
 
-You need a Mac with Apple Silicon and Arc 1.169.0 or 1.170.0. Quit Arc (⌘Q), then run:
+You need a Mac with Apple Silicon and Arc 1.169.0, 1.170.0 or 1.177.0. Quit Arc (⌘Q), then run:
 
 ```sh
 curl -fsSL https://arcreborn.cool.computer/install-artbrowser.sh | bash

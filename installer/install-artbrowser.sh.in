@@ -315,6 +315,9 @@ PLIST
   if [ -f "$ARC_PREFS" ]; then cp "$ARC_PREFS" "$STAGE_DATA/prefs.plist"; else printf '<?xml version="1.0" encoding="UTF-8"?><plist version="1.0"><dict/></plist>' > "$STAGE_DATA/prefs.plist"; fi
   local k
   for k in cloudKitSyncEnabled firebaseSyncEnabled SUEnableAutomaticChecks SUAutomaticallyUpdate; do pset "$STAGE_DATA/prefs.plist" "$k" bool false; done
+  # Arc 1.177+ shows a farewell countdown banner that cannot be dismissed in its last week.
+  # Move its shutdown date far ahead so the countdown never starts in this local copy.
+  pset "$STAGE_DATA/prefs.plist" developerTool__farewellBannerShutdownDateOverride date "Thu Dec 31 00:00:00 GMT 2099"
 
   step "5/5 Putting it in place"
   arc_running && die "Arc was opened again. Quit it (⌘Q) and run this again."

@@ -4,6 +4,8 @@ Verified on 27 October 2026, on this Apple Silicon Mac running macOS 26.6.2, usi
 
 **Later check, Arc 1.170.0 (89123):** the installer was run on a machine whose Arc had updated to 1.170.0. The installed app launched with the local-services layer active, and sandboxed, network-blocked launches with the clock set to 23 December 2026 started and stayed up with no update or sign-in alerts. This is a narrower check than the 1.169.0 simulations below.
 
+**Later check, Arc 1.177.0 (92859):** the installer was run on an Apple Silicon Mac running macOS 15.6.1 whose Arc had updated to 1.177.0. The app built, launched with the local-services layer active and restored Spaces and tabs. Arc 1.177.0 adds a farewell countdown banner ("Arc stops working in N days") that cannot be dismissed in its last week; setting the built-in `developerTool__farewellBannerShutdownDateOverride` preference to a far-future date removes it, and the installer now sets it. No post-shutdown lockout strings were found in the binary, but 1.177.0 was not run under simulated post-shutdown dates.
+
 **Result:** the tested copy continued to launch, restore its sidebar, browse, and retain local website data under simulated conditions after the announced shutdown. A remote-dependency gap was found, fixed, tested, and installed. This is evidence of operation under the conditions below, not a guarantee of every future failure or long-term browser security.
 
 ## What the application contains
