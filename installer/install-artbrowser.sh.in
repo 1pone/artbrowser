@@ -111,6 +111,19 @@ unsafe_links() {
 }
 
 run() { local out; if ! out="$("$@" 2>&1)"; then printf '%s\n' "$out" >&2; return 1; fi; }
+# Versions are dot-separated numbers such as 1.177.0. version_le A B: true when A <= B.
+is_version() { printf '%s' "$1" | grep -Eq '^[0-9]+(\.[0-9]+)*$'; }
+version_le() {
+  local a="$1." b="$2." x y
+  while [ -n "$a" ] || [ -n "$b" ]; do
+    x="${a%%.*}"; y="${b%%.*}"; x="${x:-0}"; y="${y:-0}"
+    [ "$x" -lt "$y" ] && return 0
+    [ "$x" -gt "$y" ] && return 1
+    a="${a#*.}"; b="${b#*.}"
+  done
+  return 0
+}
+newest_version() { local v best="$1"; for v in "$@"; do version_le "$best" "$v" && best="$v"; done; printf '%s' "$best"; }
 pset() { local f="$1" k="$2" t="$3" v="$4"; /usr/libexec/PlistBuddy -c "Set :$k $v" "$f" >/dev/null 2>&1 || /usr/libexec/PlistBuddy -c "Add :$k $t $v" "$f"; }
 
 acquire_lock() {
@@ -182,9 +195,15 @@ main() {
   local arc_version arc_build
   arc_version="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$ARC_APP/Contents/Info.plist")"
   arc_build="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$ARC_APP/Contents/Info.plist")"
+  local newest_tested; newest_tested="$(newest_version $SUPPORTED_VERSIONS)"
   case " $SUPPORTED_VERSIONS " in
     *" $arc_version "*) say "  ✓ Arc $arc_version ($arc_build)" ;;
-    *) die "Your Arc is version $arc_version. This installer supports Arc versions: $SUPPORTED_VERSIONS. I stopped before changing anything, because an untested version could end up broken." ;;
+    *)
+      if is_version "$arc_version" && version_le "$arc_version" "$newest_tested"; then
+        say "  ✓ Arc $arc_version ($arc_build), not tested yet: accepted because it is not newer than $newest_tested"
+      else
+        die "Your Arc is version $arc_version. This installer supports Arc $newest_tested and older (tested: $SUPPORTED_VERSIONS). I stopped before changing anything, because an untested newer version could end up broken."
+      fi ;;
   esac
   local links; links="$(unsafe_links "$ARC_APP")"
   if [ -n "$links" ]; then printf '%s\n' "$links" | head -5 >&2; die "The Arc app contains links that point outside it (shown above). Copying them could let the build change files outside the copy, so I stopped before changing anything."; fi
